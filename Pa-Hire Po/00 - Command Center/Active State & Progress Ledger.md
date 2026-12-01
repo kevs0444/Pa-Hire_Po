@@ -4,7 +4,7 @@ status: active
 priority: p0-now
 area: infra
 milestone: v1.0.11
-commit_ref: "pending"
+commit_ref: "dd4dfc7"
 files:
   - context.md
   - package.json
@@ -28,7 +28,7 @@ tags:
 | **Database & Auth** | Supabase (`Pa-Hire Po`, ref `muftcprpqnzuzfosvftz`), RLS enabled, centered always-on-top `520×680` OAuth popout (`oauth-popup.ts` & Electron `pa_hire_po_oauth`) |
 | **AI Model** | `gemini-3.1-flash-lite` → `gemini-flash-lite-latest` → `gemini-2.5-flash` → local fallback |
 | **Email Templates Catalog** | 13 Civic Career Utility Templates (6 Auth + 7 Security alerts) in `supabase/email-templates/` & Step 3 Admin Dialog |
-| **Latest Verified Commit** | `9e74f78` (`feat(jobs): add New to me filter pill with cross-board applied deduplication (v1.0.10)`) — live on Vercel production (`pa-hire-o9rdpdmwu-kevs0444s-projects.vercel.app` Ready in 30s; `/` -> `200`, `/login` -> `200`) |
+| **Latest Verified Commit** | `dd4dfc7` (`feat(ui): full route-aware skeletal loading screens and shadcn/ui Recharts Analytics (v1.0.11)`) — live on Vercel production (`pa-hire-gzgez8uyy-kevs0444s-projects.vercel.app` Ready in 40s; `/` -> `200`, `/login` -> `200`, `/privacy` -> `200`, `/terms` -> `200`) |
 | **Production URL** | `https://pa-hire-po.vercel.app` |
 
 ---

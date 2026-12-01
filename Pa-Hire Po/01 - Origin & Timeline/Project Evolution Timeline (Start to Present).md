@@ -3,13 +3,13 @@ type: timeline
 status: verified
 priority: p0-now
 area: product
-milestone: v1.0.10
-commit_ref: "9e74f78"
+milestone: v1.0.11
+commit_ref: "dd4dfc7"
 files:
   - context.md
   - CHANGELOG.md
   - README.md
-updated: 2026-11-27
+updated: 2026-12-02
 tags:
   - pahirepo
   - timeline
@@ -154,7 +154,7 @@ Complete git-verified chronology of **Pa-Hire Po** across all **20 commits** fro
 
 | Version / Commit | Date | Summary | Key Milestones |
 |---|---|---|---|
-| `pending` (`v1.0.11`) | 2026-12-02 | `feat(ui): full route-aware skeletal loading screens and shadcn/ui Recharts Analytics (v1.0.11)` | Added Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped to Civic Light & Soft Grayscale Dark tokens (`.dark` root sync), GPU-composited `.skeleton-shimmer` (`WorkspaceSkeleton.tsx` + route `loading.tsx` for `/`, `/jobs`, `/analytics`, `/applications` + live scan card/detail skeletons), and rebuilt `JobAnalyticsView.tsx` + `AnalyticsCharts.tsx` with interactive Recharts visualizations |
+| `dd4dfc7` (`v1.0.11`) | 2026-12-02 | `feat(ui): full route-aware skeletal loading screens and shadcn/ui Recharts Analytics (v1.0.11)` | Added Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped to Civic Light & Soft Grayscale Dark tokens (`.dark` root sync), GPU-composited `.skeleton-shimmer` (`WorkspaceSkeleton.tsx` + route `loading.tsx` for `/`, `/jobs`, `/analytics`, `/applications` + live scan card/detail skeletons), and rebuilt `JobAnalyticsView.tsx` + `AnalyticsCharts.tsx` with interactive Recharts visualizations; live on Vercel (`pa-hire-gzgez8uyy-kevs0444s-projects.vercel.app` Ready in `40s`; `/` -> `200`, `/login` -> `200`, `/privacy` -> `200`, `/terms` -> `200`) |
 
 ---
 

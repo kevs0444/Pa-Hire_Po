@@ -5,7 +5,7 @@ priority: p0-now
 area: product
 milestone: v1.0.11
 version: "1.0.11"
-commit_ref: "pending"
+commit_ref: "dd4dfc7"
 files:
   - CHANGELOG.md
   - package.json
@@ -24,7 +24,7 @@ Mirrors day-based customer releases (`v1.0.0` → `v1.0.11`) from [`CHANGELOG.md
 
 ---
 
-## `v1.0.11` — December 2, 2026 (`pending`)
+## `v1.0.11` — December 2, 2026 (`dd4dfc7`)
 - **Full Route-Aware Skeletal Loading Screens (`WorkspaceSkeleton.tsx`, `skeleton.tsx`, `loading.tsx`):** Replaced generic hydration spinners and blank pulse boxes with layout-matched, GPU-composited shimmer skeletons (with `prefers-reduced-motion` static fallback) across every workspace tab (`Home`, `Job Explorer`, `Analytics`, `Activity`, `Resume Studio`, `Profile`, `Admin`), live scan feeds (`DiscoveryCardSkeleton`, `JobCardSkeleton`, `JobDetailSkeleton`), and Next.js App Router `loading.tsx` route boundaries (`/`, `/jobs`, `/analytics`, `/applications`).
 - **Modern `shadcn/ui` + Interactive Recharts Analytics Dashboard (`JobAnalyticsView.tsx`, `AnalyticsCharts.tsx`, `components.json`):** Introduced Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped 1:1 onto Civic Light and Soft Grayscale Dark tokens (with `.dark` root class sync), and rebuilt `/analytics` with interactive Recharts charts (Board Comparison, Role Demand, Application Funnel, and Work Setup Donut with hover tooltips).
 

@@ -4,7 +4,7 @@ status: active
 priority: p0-now
 area: product
 milestone: v1.0.11
-commit_ref: "pending"
+commit_ref: "dd4dfc7"
 files:
   - AGENTS.md
   - context.md
