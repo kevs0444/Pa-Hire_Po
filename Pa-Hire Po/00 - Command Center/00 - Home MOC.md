@@ -3,15 +3,15 @@ type: moc
 status: active
 priority: p0-now
 area: product
-milestone: v1.0.10
-commit_ref: "9e74f78"
+milestone: v1.0.11
+commit_ref: "pending"
 files:
   - AGENTS.md
   - context.md
   - CHANGELOG.md
   - package.json
   - README.md
-updated: 2026-11-27
+updated: 2026-12-02
 tags:
   - pahirepo
   - moc
@@ -24,7 +24,7 @@ tags:
 
 - **Production Web App:** https://pa-hire-po.vercel.app
 - **Repository:** `https://github.com/kevs0444/Pa-Hire_Po.git` (`main`)
-- **Current Version:** `v1.0.10` (`package.json` • day-based versioning `v1.0.0`–`v1.0.10`)
+- **Current Version:** `v1.0.11` (`package.json` • day-based versioning `v1.0.0`–`v1.0.11`)
 - **Supabase Store Lock:** `Pa-Hire Po` (`muftcprpqnzuzfosvftz`)
 - **Mandatory AI First-Read & Pre/Post-Push Sync Rule:** Every AI session MUST read this MOC, [[Active State & Progress Ledger]], [[Changelog Mirror]], and root [`context.md`](file:///d:/Dev/Pa-Hire%20Po/context.md) before designing or editing code, and **mandatory** update the Second Brain, `context.md`, and day-based changelog both before pushing and after verifying a production push (see `AGENTS.md` Section 8 & [[Frontmatter Schema & Vault Conventions]]).
 
@@ -45,6 +45,8 @@ tags:
 - [[Project Evolution Timeline (Start to Present)]] — Complete 20-commit evolution from `PleaseHireMe` (`41ce8d2`) to `Pa-Hire Po` (`a1059ca`)
 - [[Specs & Plans Archive Index]] — Links to `docs/superpowers/` design specs and implementation plans
 - [[Changelog Mirror]] — Customer-facing updates mirrored from `CHANGELOG.md`
+- [[2026-12-02|Session Log — 2026-12-02 (Full Route-Aware Skeletal Loading Screens & shadcn/ui + Recharts Analytics Dashboard)]]
+- [[2026-11-30|Session Log — 2026-11-30 (Reliable AI Agents Playbook, Dark Mode Sync & AGENTS.md 10/10 Unified §0–§9 Refactor)]]
 - [[2026-11-27|Session Log — 2026-11-27 ("New to me" Job Search Filter & Cross-Board Applied Deduplication)]]
 - [[2026-11-25|Session Log — 2026-11-25 (Tabbed Executive Analytics Dashboard, Unified Expandable Activity Cards & Priority Pinning)]]
 - [[2026-11-24|Session Log — 2026-11-24 (JobStreet-Inspired Minimal UI, 4-Tab Header, Account Popover, Civic Search Banner & Saved Searches)]]
@@ -123,3 +125,5 @@ tags:
 - [[Agent Rules - UI Design System & Anti-AI-Slop Mandate]] — Civic Career Utility palettes, typography pairing, Anti-AI-Slop bans, and 4 Required Build Rules
 - [[Agent Rules - Resume Studio, Profile Media & Supabase Lock]] — Resume Studio (`AI`), 7 ATS fonts, links, row/column Certifications grid, profile media, and Vercel Supabase Store lock
 - [[Agent Rules - Persistent Memory & Pre-Post-Push Gate]] — Mandatory first-read MOC rule, Dual-Sync protocol, and Pre/Post-Push verification gates
+- [[Agent Rules - Workspace Rules (agy-fast & ponytail)]] — Engineering Operating Rules (`§0–§3`): Mandatory Session Gate & Repo Map, Senior AI Mindset + SDD + `MUST`/`TARGET` Verification, `ponytail` + `agy-fast`, and `§3` AI Agent Reliability
+- [[Playbook - Building Reliable AI Agents]] — Full 20-section reference playbook (*Building Reliable AI Agents with Gemini Neon 4*) backing `AGENTS.md` §3

@@ -18,6 +18,27 @@ export const CHANGELOG_SEEN_STORAGE_KEY = 'pahirepo_seen_changelog_version';
 
 export const USER_CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v1.0.11',
+    date: 'December 2, 2026',
+    isoDate: '2026-12-02T00:00:00.000Z',
+    headline:
+      'Full route-aware skeletal loading screens across all tabs and a modern shadcn/ui + interactive Recharts Analytics dashboard',
+    items: [
+      {
+        tag: 'New',
+        title: 'Full Route-Aware Skeletal Loading Screens',
+        description:
+          'Replaced generic loading spinners and empty pulse boxes with layout-matched, GPU-composited shimmer skeletons across Home, Job Explorer, Analytics, Activity, Resume Studio, Profile, live job scans, and Next.js loading.tsx routes (with reduced-motion support).',
+      },
+      {
+        tag: 'New',
+        title: 'Modern shadcn/ui + Interactive Recharts Analytics',
+        description:
+          'Upgraded /analytics onto shadcn/ui Cards, Tabs, Badges, Progress bars, and interactive Recharts charts (Board Comparison, Role Demand, Application Funnel, and Work Setup Donut with tooltips) mapped to Civic Light & Soft Grayscale Dark tokens.',
+      },
+    ],
+  },
+  {
     version: 'v1.0.10',
     date: 'November 27, 2026',
     isoDate: '2026-11-27T00:00:00.000Z',

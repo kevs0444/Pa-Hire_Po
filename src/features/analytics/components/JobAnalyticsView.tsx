@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -25,7 +25,26 @@ import {
 } from '@/types/job';
 import { BoardLogo } from '@/components/ui/BrandLogos';
 import { AutoApplyBlueprintPanel } from '@/features/auto-apply/components/AutoApplyBlueprintPanel';
-import { getThemeTokens } from '@/lib/theme';
+import {
+  ApplicationFunnelChart,
+  BoardComparisonChart,
+  RoleDemandChart,
+  WorkSetupDonutChart,
+} from '@/features/analytics/components/AnalyticsCharts';
+import { AnalyticsSkeleton } from '@/components/ui/WorkspaceSkeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 interface JobAnalyticsViewProps {
@@ -59,6 +78,13 @@ const BOARD_LABELS: Record<JobSource, string> = {
 const BOARDS_ORDER: JobSource[] = ['jobstreet', 'linkedin', 'indeed'];
 const ROLE_PREVIEW_LIMIT = 6;
 
+const WORK_SETUP_FILL: Record<string, string> = {
+  Remote: 'var(--chart-2)',
+  Hybrid: 'var(--chart-1)',
+  Onsite: 'var(--chart-4)',
+  'Not Specified': 'var(--chart-5)',
+};
+
 export function JobAnalyticsView({
   jobs,
   boardMeta,
@@ -77,45 +103,9 @@ export function JobAnalyticsView({
   onOpenApplyModal,
   onAddSkillToProfile,
 }: JobAnalyticsViewProps) {
-  const tokens = getThemeTokens(theme);
-  const {
-    isDark,
-    cardSurface,
-    primaryBtn,
-    secondaryBtn,
-    strongText,
-    mutedText,
-    barTrack,
-    barFill,
-    borderSubtle,
-    badgeSuccess,
-  } = tokens;
-
   const [activePanel, setActivePanel] = useState<AnalyticsTab>('overview');
   const [skillFilter, setSkillFilter] = useState<SkillFilter>('all');
   const [showAllRoles, setShowAllRoles] = useState(false);
-
-  const panelsWrapperRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Record<AnalyticsTab, HTMLButtonElement | null>>({
-    overview: null,
-    skills: null,
-    queue: null,
-  });
-
-  useEffect(() => {
-    const wrapper = panelsWrapperRef.current;
-    if (!wrapper) return;
-    const handleBeforeMatch = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      const panelEl = target?.closest<HTMLElement>('[data-analytics-panel]');
-      const key = panelEl?.dataset.analyticsPanel as AnalyticsTab | undefined;
-      if (key === 'overview' || key === 'skills' || key === 'queue') {
-        setActivePanel(key);
-      }
-    };
-    wrapper.addEventListener('beforematch', handleBeforeMatch);
-    return () => wrapper.removeEventListener('beforematch', handleBeforeMatch);
-  }, []);
 
   const stats = useMemo(() => {
     const activeJobs = jobs.filter((j) => j.status !== 'hidden');
@@ -190,7 +180,7 @@ export function JobAnalyticsView({
         const count = workTypeMap.get(label) || 0;
         const pct =
           totalActive > 0 ? Math.round((count / totalActive) * 100) : 0;
-        return { label, count, pct };
+        return { label, count, pct, fill: WORK_SETUP_FILL[label] };
       }
     );
 
@@ -262,13 +252,6 @@ export function JobAnalyticsView({
     };
   }, [activeProfile.skills, boardMeta, jobs, queuedJobIds]);
 
-  const workSetupColors: Record<string, string> = {
-    Remote: isDark ? 'bg-emerald-400' : 'bg-[#057642]',
-    Hybrid: isDark ? 'bg-zinc-200' : 'bg-[#0a66c2]',
-    Onsite: isDark ? 'bg-zinc-500' : 'bg-slate-600',
-    'Not Specified': isDark ? 'bg-zinc-700' : 'bg-slate-300',
-  };
-
   const missingSkills = useMemo(
     () => stats.topSkills.filter((item) => !item.inProfile),
     [stats.topSkills]
@@ -277,6 +260,10 @@ export function JobAnalyticsView({
     () => stats.topSkills.filter((item) => item.inProfile),
     [stats.topSkills]
   );
+
+  if (scanning && stats.totalActive === 0) {
+    return <AnalyticsSkeleton theme={theme} />;
+  }
 
   const visibleRoles = showAllRoles
     ? stats.roleDemand
@@ -290,6 +277,7 @@ export function JobAnalyticsView({
         stats.totalActive > 0
           ? Math.round((stats.fitCount / stats.totalActive) * 100)
           : 0,
+      indicatorClass: 'bg-[var(--chart-2)]',
     },
     {
       label: 'Slight Stretch (3–4 yrs)',
@@ -298,6 +286,7 @@ export function JobAnalyticsView({
         stats.totalActive > 0
           ? Math.round((stats.stretchCount / stats.totalActive) * 100)
           : 0,
+      indicatorClass: 'bg-[var(--chart-1)]',
     },
     {
       label: 'Senior Warning (5+ yrs)',
@@ -306,6 +295,7 @@ export function JobAnalyticsView({
         stats.totalActive > 0
           ? Math.round((stats.seniorCount / stats.totalActive) * 100)
           : 0,
+      indicatorClass: 'bg-[var(--chart-4)]',
     },
   ];
 
@@ -322,113 +312,66 @@ export function JobAnalyticsView({
     pct: Math.round((row.count / funnelScaleMax) * 100),
   }));
 
-  const tabItems: { key: AnalyticsTab; label: string; badge: string }[] = [
-    { key: 'overview', label: 'Overview', badge: `${stats.totalActive}` },
-    {
-      key: 'skills',
-      label: 'Skill Gaps',
-      badge:
-        missingSkills.length > 0
-          ? `${missingSkills.length} missing`
-          : `${stats.topSkills.length}`,
-    },
-    {
-      key: 'queue',
-      label: 'Apply Queue',
-      badge: `${stats.queuedJobs.length}`,
-    },
-  ];
-
-  const handleTabKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    idx: number
-  ) => {
-    const keys: AnalyticsTab[] = ['overview', 'skills', 'queue'];
-    let nextIdx = -1;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % keys.length;
-    else if (e.key === 'ArrowLeft')
-      nextIdx = (idx - 1 + keys.length) % keys.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = keys.length - 1;
-
-    if (nextIdx >= 0) {
-      e.preventDefault();
-      const nextKey = keys[nextIdx];
-      setActivePanel(nextKey);
-      tabRefs.current[nextKey]?.focus();
-    }
-  };
-
   return (
     <div className="analytics-bento-container no-print space-y-5 pb-6">
       {/* COMPACT HEADER + UNIFIED 4-KPI RIBBON */}
-      <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
+      <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <h2
-                className={cn(
-                  'font-display text-lg font-bold tracking-tight',
-                  strongText
-                )}
-              >
+              <BarChart3
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
                 Job Market Analytics
               </h2>
             </div>
-            <p className={cn('text-xs', mutedText)}>
-              <strong className={cn('font-semibold', strongText)}>
+            <p className="text-xs text-muted-foreground">
+              <strong className="font-semibold text-foreground">
                 {activeProfile.name}
               </strong>{' '}
               • {activeProfile.primaryRole} • LinkedIn, JobStreet &amp; Indeed
             </p>
           </div>
 
-          <button
+          <Button
             type="button"
             disabled={scanning}
             onClick={onTriggerScan}
-            className={cn(
-              'civic-touch-target inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs transition-colors disabled:opacity-60',
-              primaryBtn
-            )}
+            size="default"
           >
             <RefreshCw
               className={cn('h-3.5 w-3.5', scanning && 'animate-spin')}
               aria-hidden="true"
             />
             <span>{scanning ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
+          </Button>
         </div>
 
-        <div
-          className={cn(
-            'grid divide-y border-t sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0',
-            borderSubtle
-          )}
-        >
+        <div className="grid divide-y divide-border border-t border-border sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <div className="space-y-1 p-4">
-            <div className={cn('flex items-center gap-1.5 text-xs font-medium', mutedText)}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Total Active Jobs</span>
             </div>
-            <div className={cn('font-mono text-2xl font-semibold tabular-nums', strongText)}>
+            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
               {stats.totalActive}
             </div>
-            <p className={cn('text-xs', mutedText)}>
+            <p className="text-xs text-muted-foreground">
               Live listings across 3 boards
             </p>
           </div>
 
           <div className="space-y-1 p-4">
-            <div className={cn('flex items-center gap-1.5 text-xs font-medium', mutedText)}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Applicable Exp Fit</span>
             </div>
-            <div className={cn('font-mono text-2xl font-semibold tabular-nums', strongText)}>
+            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
               {stats.fitCount}
             </div>
-            <p className={cn('text-xs', mutedText)}>
+            <p className="text-xs text-muted-foreground">
               {stats.totalActive > 0
                 ? `${Math.round((stats.fitCount / stats.totalActive) * 100)}% fit ${activeProfile.experienceLevel} level`
                 : 'Run a scan to analyze fit'}
@@ -436,471 +379,374 @@ export function JobAnalyticsView({
           </div>
 
           <div className="space-y-1 p-4">
-            <div className={cn('flex items-center gap-1.5 text-xs font-medium', mutedText)}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Target className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Average Match Score</span>
             </div>
-            <div className={cn('font-mono text-2xl font-semibold tabular-nums', strongText)}>
+            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
               {stats.avgMatch}%
             </div>
-            <p className={cn('text-xs', mutedText)}>
+            <p className="text-xs text-muted-foreground">
               Weighted by role, skills &amp; exp
             </p>
           </div>
 
           <div className="space-y-1 p-4">
-            <div className={cn('flex items-center gap-1.5 text-xs font-medium', mutedText)}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Pipeline Actions</span>
             </div>
-            <div className={cn('font-mono text-2xl font-semibold tabular-nums', strongText)}>
+            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
               {stats.appliedCount + stats.savedCount + stats.queuedJobs.length}
             </div>
-            <p className={cn('text-xs', mutedText)}>
+            <p className="text-xs text-muted-foreground">
               {stats.appliedCount} applied • {stats.savedCount} saved •{' '}
               {stats.queuedJobs.length} queued
             </p>
           </div>
         </div>
-      </section>
+      </Card>
 
-      {/* SINGLE-ROW ACCESSIBLE UNDERLINE TABLIST */}
-      <div
-        role="tablist"
-        aria-label="Job market analytics views"
-        className={cn(
-          'no-scrollbar flex flex-nowrap items-center gap-6 overflow-x-auto border-b',
-          borderSubtle
-        )}
+      {/* SHADCN ACCESSIBLE TABS */}
+      <Tabs
+        value={activePanel}
+        onValueChange={(val) => setActivePanel(val as AnalyticsTab)}
       >
-        {tabItems.map((tab, idx) => {
-          const isSelected = activePanel === tab.key;
-          return (
-            <button
-              key={tab.key}
-              ref={(el) => {
-                tabRefs.current[tab.key] = el;
-              }}
-              id={`analytics-tab-${tab.key}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => setActivePanel(tab.key)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={cn(
-                'analytics-tab civic-touch-target inline-flex shrink-0 items-center gap-2 whitespace-nowrap pb-3 pt-1 text-sm transition-colors focus-visible:outline-none',
-                isSelected
-                  ? isDark
-                    ? 'font-semibold text-zinc-50'
-                    : 'font-semibold text-[#0a66c2]'
-                  : cn(
-                      'font-medium',
-                      mutedText,
-                      isDark ? 'hover:text-zinc-200' : 'hover:text-slate-900'
-                    )
-              )}
+        <TabsList aria-label="Job market analytics views">
+          <TabsTrigger value="overview">
+            <span>Overview</span>
+            <Badge
+              variant="secondary"
+              className="font-mono text-[11px] tabular-nums"
             >
-              <span>{tab.label}</span>
-              <span
-                className={cn(
-                  'rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
-                  tab.key === 'skills' && missingSkills.length > 0
-                    ? isDark
-                      ? 'bg-zinc-800 text-zinc-100'
-                      : 'bg-[#0a66c2]/10 text-[#0a66c2]'
-                    : isDark
-                      ? 'bg-zinc-800/80 text-zinc-300'
-                      : 'bg-slate-200/70 text-slate-700'
-                )}
-              >
-                {tab.badge}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              {stats.totalActive}
+            </Badge>
+          </TabsTrigger>
+          <TabsTrigger value="skills">
+            <span>Skill Gaps</span>
+            <Badge
+              variant={missingSkills.length > 0 ? 'accent' : 'secondary'}
+              className="font-mono text-[11px] tabular-nums"
+            >
+              {missingSkills.length > 0
+                ? `${missingSkills.length} missing`
+                : stats.topSkills.length}
+            </Badge>
+          </TabsTrigger>
+          <TabsTrigger value="queue">
+            <span>Apply Queue</span>
+            <Badge
+              variant="secondary"
+              className="font-mono text-[11px] tabular-nums"
+            >
+              {stats.queuedJobs.length}
+            </Badge>
+          </TabsTrigger>
+        </TabsList>
 
-      {/* TAB PANELS (No padding/border/gap directly on [role="tabpanel"] for hidden="until-found") */}
-      <div ref={panelsWrapperRef}>
         {/* PANEL 1: OVERVIEW */}
-        <div
-          role="tabpanel"
-          aria-labelledby="analytics-tab-overview"
-          data-analytics-panel="overview"
-          tabIndex={activePanel === 'overview' ? 0 : undefined}
-          hidden={
-            activePanel !== 'overview'
-              ? ('until-found' as unknown as boolean)
-              : undefined
-          }
-        >
+        <TabsContent value="overview">
           <div className="grid gap-5 lg:grid-cols-12">
             {/* LEFT 8 COLS: BOARDS + ROLE DEMAND */}
             <div className="space-y-5 lg:col-span-8">
-              <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
-                <div
-                  className={cn(
-                    'flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3.5 sm:px-5',
-                    borderSubtle
-                  )}
-                >
-                  <h3 className={cn('text-sm font-semibold', strongText)}>
-                    Jobs by Board
-                  </h3>
-                  <span className={cn('text-xs', mutedText)}>
-                    Click a job or jump straight to filtered listings
-                  </span>
-                </div>
+              <Card className="overflow-hidden">
+                <CardHeader className="border-b border-border">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <CardTitle className="text-sm">Jobs by Board</CardTitle>
+                    <CardDescription>
+                      Active jobs vs. average match % · Click a board to filter
+                    </CardDescription>
+                  </div>
+                </CardHeader>
 
-                <div
-                  className={cn(
-                    'analytics-board-grid grid divide-y md:divide-x md:divide-y-0',
-                    borderSubtle
-                  )}
-                >
+                <CardContent className="pb-3">
+                  <BoardComparisonChart
+                    data={stats.byBoard}
+                    onSelectBoard={onSelectBoardFilter}
+                  />
+                </CardContent>
+
+                <div className="analytics-board-grid grid divide-y divide-border border-t border-border md:divide-x md:divide-y-0">
                   {stats.byBoard.map((board) => (
                     <div
                       key={board.source}
                       className="analytics-board-card gap-3 p-4 sm:p-5"
                     >
-                      {/* Subgrid Row 1: Logo & Live Pill */}
                       <div className="flex items-center justify-between gap-2">
-                        <BoardLogo source={board.source} theme={theme} size="md" />
-                        <span
-                          className={cn(
-                            'rounded border px-2 py-0.5 font-mono text-[11px] font-medium',
-                            secondaryBtn
-                          )}
+                        <BoardLogo
+                          source={board.source}
+                          theme={theme}
+                          size="md"
+                        />
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-[11px] tabular-nums"
                         >
-                          {board.liveCount > 0 ? `${board.liveCount} live` : board.status}
-                        </span>
+                          {board.liveCount > 0
+                            ? `${board.liveCount} live`
+                            : board.status}
+                        </Badge>
                       </div>
 
-                      {/* Subgrid Row 2: Big Count + Avg Match + Progress Bar */}
-                      <div className="space-y-2.5">
+                      <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
                           <div>
-                            <div className={cn('font-mono text-3xl font-semibold tabular-nums', strongText)}>
+                            <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                               {board.count}
                             </div>
-                            <div className={cn('text-xs font-medium', mutedText)}>
+                            <div className="text-xs text-muted-foreground">
                               {board.sharePct}% share
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className={cn('font-mono text-base font-semibold tabular-nums', strongText)}>
+                            <div className="font-mono text-base font-semibold tabular-nums text-foreground">
                               {board.avgMatch}%
                             </div>
-                            <div className={cn('text-[11px]', mutedText)}>
+                            <div className="text-[11px] text-muted-foreground">
                               avg match
                             </div>
                           </div>
                         </div>
-                        <div className={cn('h-1.5 w-full overflow-hidden rounded-full', barTrack)}>
-                          <div
-                            className={cn('h-full rounded-full transition-all', barFill)}
-                            style={{ width: `${board.sharePct}%` }}
-                          />
-                        </div>
+                        <Progress
+                          value={board.sharePct}
+                          aria-label={`${board.label} share ${board.sharePct}%`}
+                        />
                       </div>
 
-                      {/* Subgrid Row 3: Top Match Preview */}
-                      <div className={cn('min-w-0 border-t pt-3', borderSubtle)}>
+                      <div className="min-w-0 border-t border-border pt-3">
                         {board.topJob ? (
                           <button
                             type="button"
-                            onClick={() => onOpenJobInExplorer(board.topJob!.id)}
+                            onClick={() =>
+                              onOpenJobInExplorer(board.topJob!.id)
+                            }
                             className="w-full text-left transition-opacity hover:opacity-80"
                           >
-                            <div className={cn('font-mono text-[11px] font-medium tabular-nums', mutedText)}>
+                            <div className="font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
                               Top match ({board.topJob.matchScore}%)
                             </div>
-                            <div className={cn('mt-0.5 line-clamp-1 text-xs font-semibold', strongText)}>
+                            <div className="mt-0.5 line-clamp-1 text-xs font-semibold text-foreground">
                               {board.topJob.title}
                             </div>
-                            <div className={cn('line-clamp-1 text-[11px]', mutedText)}>
-                              {board.topJob.company} • Exp: {board.topJob.experienceRequired}
+                            <div className="line-clamp-1 text-[11px] text-muted-foreground">
+                              {board.topJob.company} • Exp:{' '}
+                              {board.topJob.experienceRequired}
                             </div>
                           </button>
                         ) : (
-                          <p className={cn('text-xs', mutedText)}>
+                          <p className="text-xs text-muted-foreground">
                             No jobs loaded yet for {board.label}.
                           </p>
                         )}
                       </div>
 
-                      {/* Subgrid Row 4: Action Button */}
                       <div>
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          className="w-full"
                           onClick={() => onSelectBoardFilter(board.source)}
-                          className={cn(
-                            'civic-touch-target inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors',
-                            secondaryBtn
-                          )}
                         >
                           <span>View {board.label} Jobs</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                          <ArrowRight
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        </Button>
                       </div>
                     </div>
                   ))}
                 </div>
-              </section>
+              </Card>
 
-              {/* ROLE DEMAND (Flat hairline rows, no trapped inner scrollbar) */}
-              <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
-                <div
-                  className={cn(
-                    'flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3.5 sm:px-5',
-                    borderSubtle
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <h3 className={cn('text-sm font-semibold', strongText)}>
-                      Role Demand
-                    </h3>
-                  </div>
-                  <span className={cn('font-mono text-xs tabular-nums', mutedText)}>
-                    {stats.roleDemand.length} tracked roles
-                  </span>
-                </div>
-
-                {stats.roleDemand.length === 0 ? (
-                  <p className={cn('p-5 text-xs', mutedText)}>
-                    Run a scan to see role demand counts.
-                  </p>
-                ) : (
-                  <>
-                    <div className={cn('divide-y', borderSubtle)}>
-                      {visibleRoles.map((item) => (
-                        <div key={item.role} className="space-y-1.5 px-4 py-3 sm:px-5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className={cn('font-semibold', strongText)}>
-                              {item.role}
-                            </span>
-                            <span className={cn('font-mono text-[11px] tabular-nums', mutedText)}>
-                              <strong className={strongText}>{item.count}</strong> jobs • Avg{' '}
-                              {item.avgMatch}% • {item.fitCount} entry fit
-                            </span>
-                          </div>
-                          <div className={cn('h-1.5 w-full overflow-hidden rounded-full', barTrack)}>
-                            <div
-                              className={cn('h-full rounded-full transition-all', barFill)}
-                              style={{ width: `${item.pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
+              {/* ROLE DEMAND */}
+              <Card className="overflow-hidden">
+                <CardHeader className="border-b border-border">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Briefcase
+                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <CardTitle className="text-sm">Role Demand</CardTitle>
                     </div>
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {stats.roleDemand.length} tracked roles
+                    </span>
+                  </div>
+                </CardHeader>
 
-                    {stats.roleDemand.length > ROLE_PREVIEW_LIMIT && (
-                      <div className={cn('border-t px-4 py-2.5 sm:px-5', borderSubtle)}>
-                        <button
-                          type="button"
-                          onClick={() => setShowAllRoles((prev) => !prev)}
-                          className={cn(
-                            'civic-touch-target inline-flex items-center gap-1.5 text-xs font-semibold underline-offset-2 hover:underline',
-                            isDark ? 'text-zinc-200' : 'text-[#0a66c2]'
-                          )}
-                        >
-                          {showAllRoles ? (
-                            <>
-                              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Show top {ROLE_PREVIEW_LIMIT} roles</span>
-                            </>
-                          ) : (
-                            <>
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Show all {stats.roleDemand.length} roles</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
-                  </>
+                <CardContent>
+                  <RoleDemandChart data={visibleRoles} />
+                </CardContent>
+
+                {stats.roleDemand.length > ROLE_PREVIEW_LIMIT && (
+                  <CardFooter>
+                    <Button
+                      type="button"
+                      variant="link"
+                      onClick={() => setShowAllRoles((prev) => !prev)}
+                    >
+                      {showAllRoles ? (
+                        <>
+                          <ChevronUp
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Show top {ROLE_PREVIEW_LIMIT} roles</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Show all {stats.roleDemand.length} roles</span>
+                        </>
+                      )}
+                    </Button>
+                  </CardFooter>
                 )}
-              </section>
+              </Card>
             </div>
 
             {/* RIGHT 4 COLS: PIPELINE FUNNEL + EXPERIENCE & WORK SETUP */}
             <div className="space-y-5 lg:col-span-4">
-              <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
-                <div className={cn('border-b px-4 py-3.5 sm:px-5', borderSubtle)}>
-                  <h3 className={cn('text-sm font-semibold', strongText)}>
-                    Application Funnel
-                  </h3>
-                </div>
+              <Card className="overflow-hidden">
+                <CardHeader className="border-b border-border">
+                  <CardTitle className="text-sm">Application Funnel</CardTitle>
+                  <CardDescription>
+                    Conversion from discovered listings to active applications
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ApplicationFunnelChart data={funnelRows} />
+                </CardContent>
+              </Card>
 
-                <div className={cn('divide-y', borderSubtle)}>
-                  {funnelRows.map((step) => (
-                    <div key={step.label} className="space-y-1.5 px-4 py-3 sm:px-5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className={cn('font-medium', mutedText)}>{step.label}</span>
-                        <span className={cn('font-mono font-semibold tabular-nums', strongText)}>
-                          {step.count}
-                        </span>
-                      </div>
-                      <div className={cn('h-1.5 w-full overflow-hidden rounded-full', barTrack)}>
-                        <div
-                          className={cn('h-full rounded-full transition-all', barFill)}
-                          style={{ width: `${step.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
-                <div className={cn('flex items-center gap-2 border-b px-4 py-3.5 sm:px-5', borderSubtle)}>
-                  <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <h3 className={cn('text-sm font-semibold', strongText)}>
-                    Experience &amp; Work Setup
-                  </h3>
-                </div>
-
-                <div className="space-y-3 p-4 sm:p-5">
-                  {expRows.map((row) => (
-                    <div key={row.label} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className={cn('font-medium', mutedText)}>{row.label}</span>
-                        <span className={cn('shrink-0 font-mono font-semibold tabular-nums', strongText)}>
-                          {row.count} ({row.pct}%)
-                        </span>
-                      </div>
-                      <div className={cn('h-1.5 w-full overflow-hidden rounded-full', barTrack)}>
-                        <div
-                          className={cn('h-full rounded-full transition-all', barFill)}
-                          style={{ width: `${row.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className={cn('space-y-3 border-t p-4 sm:p-5', borderSubtle)}>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={cn('font-semibold', strongText)}>
-                      Work Setup Split
-                    </span>
-                    <span className={cn('font-mono text-[11px] tabular-nums', mutedText)}>
-                      {stats.totalActive} total
-                    </span>
+              <Card className="overflow-hidden">
+                <CardHeader className="border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <Award
+                      className="h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <CardTitle className="text-sm">
+                      Experience &amp; Work Setup
+                    </CardTitle>
                   </div>
+                </CardHeader>
 
-                  {/* Single Horizontal Segmented Bar */}
-                  <div className={cn('flex h-2.5 w-full overflow-hidden rounded-full', barTrack)}>
-                    {stats.workTypes.map((wt) =>
-                      wt.pct > 0 ? (
-                        <div
-                          key={wt.label}
-                          title={`${wt.label}: ${wt.count} (${wt.pct}%)`}
-                          className={cn('h-full transition-all', workSetupColors[wt.label])}
-                          style={{ width: `${wt.pct}%` }}
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    {expRows.map((row) => (
+                      <div key={row.label} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-muted-foreground">
+                            {row.label}
+                          </span>
+                          <span className="shrink-0 font-mono font-semibold tabular-nums text-foreground">
+                            {row.count} ({row.pct}%)
+                          </span>
+                        </div>
+                        <Progress
+                          value={row.pct}
+                          indicatorClassName={row.indicatorClass}
+                          aria-label={`${row.label}: ${row.pct}%`}
                         />
-                      ) : null
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-1 text-xs">
-                    {stats.workTypes.map((wt) => (
-                      <div key={wt.label} className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 truncate">
-                          <span
-                            className={cn(
-                              'h-2 w-2 shrink-0 rounded-full',
-                              workSetupColors[wt.label]
-                            )}
-                            aria-hidden="true"
-                          />
-                          <span className={cn('truncate', mutedText)}>{wt.label}</span>
-                        </span>
-                        <span className={cn('font-mono font-semibold tabular-nums', strongText)}>
-                          {wt.count}
-                        </span>
                       </div>
                     ))}
                   </div>
-                </div>
-              </section>
+
+                  <Separator />
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-foreground">
+                        Work Setup Split
+                      </span>
+                      <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                        {stats.totalActive} total
+                      </span>
+                    </div>
+                    <WorkSetupDonutChart
+                      data={stats.workTypes}
+                      totalActive={stats.totalActive}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
-        </div>
+        </TabsContent>
 
         {/* PANEL 2: SKILL GAPS */}
-        <div
-          role="tabpanel"
-          aria-labelledby="analytics-tab-skills"
-          data-analytics-panel="skills"
-          tabIndex={activePanel === 'skills' ? 0 : undefined}
-          hidden={
-            activePanel !== 'skills'
-              ? ('until-found' as unknown as boolean)
-              : undefined
-          }
-        >
-          <section className={cn('overflow-hidden rounded-lg border', cardSurface)}>
-            <div
-              className={cn(
-                'flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5',
-                borderSubtle
-              )}
-            >
-              <div className="space-y-0.5">
-                <h3 className={cn('text-sm font-semibold', strongText)}>
-                  Top Requested Skills vs {activeProfile.name}&apos;s Profile
-                </h3>
-                <p className={cn('text-xs', mutedText)}>
-                  Add missing skills you already possess to rescore active listings immediately.
-                </p>
-              </div>
+        <TabsContent value="skills">
+          <Card className="overflow-hidden">
+            <CardHeader className="border-b border-border">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <CardTitle className="text-sm">
+                    Top Requested Skills vs {activeProfile.name}&apos;s Profile
+                  </CardTitle>
+                  <CardDescription>
+                    Add missing skills you already possess to rescore active
+                    listings immediately.
+                  </CardDescription>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    { key: 'all', label: `All (${stats.topSkills.length})` },
-                    { key: 'missing', label: `Missing (${missingSkills.length})` },
-                    { key: 'matched', label: `Matched (${matchedSkills.length})` },
-                  ] as const
-                ).map((item) => {
-                  const active = skillFilter === item.key;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setSkillFilter(item.key)}
-                      className={cn(
-                        'civic-touch-target rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-                        active ? primaryBtn : secondaryBtn
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { key: 'all', label: `All (${stats.topSkills.length})` },
+                      {
+                        key: 'missing',
+                        label: `Missing (${missingSkills.length})`,
+                      },
+                      {
+                        key: 'matched',
+                        label: `Matched (${matchedSkills.length})`,
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const active = skillFilter === item.key;
+                    return (
+                      <Button
+                        key={item.key}
+                        type="button"
+                        size="sm"
+                        variant={active ? 'default' : 'secondary'}
+                        onClick={() => setSkillFilter(item.key)}
+                      >
+                        {item.label}
+                      </Button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            </CardHeader>
 
             {stats.topSkills.length === 0 ? (
-              <p className={cn('p-6 text-xs', mutedText)}>
-                Scan jobs first to analyze requested skills across JobStreet, LinkedIn, and Indeed.
-              </p>
+              <CardContent>
+                <p className="text-xs text-muted-foreground">
+                  Scan jobs first to analyze requested skills across JobStreet,
+                  LinkedIn, and Indeed.
+                </p>
+              </CardContent>
             ) : (
               <div>
                 {(skillFilter === 'all' || skillFilter === 'missing') && (
                   <div>
-                    <div className={cn('border-b px-4 py-2.5 text-xs font-semibold sm:px-5', borderSubtle, strongText)}>
+                    <div className="border-b border-border px-4 py-2.5 text-xs font-semibold text-foreground sm:px-5">
                       Missing From Profile ({missingSkills.length})
                     </div>
                     {missingSkills.length === 0 ? (
-                      <p className={cn('px-4 py-4 text-xs sm:px-5', mutedText)}>
-                        ✓ You already match all top {stats.topSkills.length} requested skills.
+                      <p className="px-4 py-4 text-xs text-muted-foreground sm:px-5">
+                        ✓ You already match all top {stats.topSkills.length}{' '}
+                        requested skills.
                       </p>
                     ) : (
-                      <div className={cn('divide-y', borderSubtle)}>
+                      <div className="divide-y divide-border">
                         {missingSkills.map((item) => (
                           <div
                             key={item.skill}
@@ -908,32 +754,30 @@ export function JobAnalyticsView({
                           >
                             <div className="min-w-0 flex-1 space-y-1.5">
                               <div className="flex items-center justify-between gap-2 text-xs">
-                                <span className={cn('font-semibold', strongText)}>
+                                <span className="font-semibold text-foreground">
                                   {item.skill}
                                 </span>
-                                <span className={cn('font-mono text-[11px] tabular-nums', mutedText)}>
+                                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                                   {item.count} jobs ({item.pct}%)
                                 </span>
                               </div>
-                              <div className={cn('h-1.5 w-full overflow-hidden rounded-full', barTrack)}>
-                                <div
-                                  className={cn('h-full rounded-full transition-all', barFill)}
-                                  style={{ width: `${item.pct}%` }}
-                                />
-                              </div>
+                              <Progress
+                                value={item.pct}
+                                aria-label={`${item.skill} demand ${item.pct}%`}
+                              />
                             </div>
 
-                            <button
+                            <Button
                               type="button"
+                              size="sm"
                               onClick={() => onAddSkillToProfile(item.skill)}
-                              className={cn(
-                                'civic-touch-target inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-                                primaryBtn
-                              )}
                             >
-                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Plus
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
                               <span>Add</span>
-                            </button>
+                            </Button>
                           </div>
                         ))}
                       </div>
@@ -942,30 +786,35 @@ export function JobAnalyticsView({
                 )}
 
                 {(skillFilter === 'all' || skillFilter === 'matched') && (
-                  <div className={cn(skillFilter === 'all' && 'border-t', borderSubtle)}>
-                    <div className={cn('border-b px-4 py-2.5 text-xs font-semibold sm:px-5', borderSubtle, strongText)}>
+                  <div
+                    className={cn(
+                      skillFilter === 'all' && 'border-t border-border'
+                    )}
+                  >
+                    <div className="border-b border-border px-4 py-2.5 text-xs font-semibold text-foreground sm:px-5">
                       Matched Skills ({matchedSkills.length})
                     </div>
                     {matchedSkills.length === 0 ? (
-                      <p className={cn('px-4 py-4 text-xs sm:px-5', mutedText)}>
+                      <p className="px-4 py-4 text-xs text-muted-foreground sm:px-5">
                         None of the top requested skills match your profile yet.
                       </p>
                     ) : (
                       <div className="flex flex-wrap gap-2 p-4 sm:p-5">
                         {matchedSkills.map((item) => (
-                          <span
+                          <Badge
                             key={item.skill}
-                            className={cn(
-                              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium',
-                              badgeSuccess
-                            )}
+                            variant="success"
+                            className="gap-1.5 px-2.5 py-1.5 text-xs"
                           >
-                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>{item.skill}</span>
                             <span className="font-mono text-[11px] tabular-nums opacity-80">
                               {item.count} ({item.pct}%)
                             </span>
-                          </span>
+                          </Badge>
                         ))}
                       </div>
                     )}
@@ -973,21 +822,11 @@ export function JobAnalyticsView({
                 )}
               </div>
             )}
-          </section>
-        </div>
+          </Card>
+        </TabsContent>
 
         {/* PANEL 3: APPLY QUEUE */}
-        <div
-          role="tabpanel"
-          aria-labelledby="analytics-tab-queue"
-          data-analytics-panel="queue"
-          tabIndex={activePanel === 'queue' ? 0 : undefined}
-          hidden={
-            activePanel !== 'queue'
-              ? ('until-found' as unknown as boolean)
-              : undefined
-          }
-        >
+        <TabsContent value="queue">
           <AutoApplyBlueprintPanel
             queuedJobs={stats.queuedJobs}
             activeProfile={activeProfile}
@@ -1000,8 +839,8 @@ export function JobAnalyticsView({
             onOpenApplyModal={onOpenApplyModal}
             onOpenJobInExplorer={onOpenJobInExplorer}
           />
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -150,6 +150,14 @@ Complete git-verified chronology of **Pa-Hire Po** across all **20 commits** fro
 
 ---
 
+## Phase 15 — Full Route-Aware Skeletal Loading & `shadcn/ui` Analytics Dashboard (`v1.0.11`, Dec 2, 2026)
+
+| Version / Commit | Date | Summary | Key Milestones |
+|---|---|---|---|
+| `pending` (`v1.0.11`) | 2026-12-02 | `feat(ui): full route-aware skeletal loading screens and shadcn/ui Recharts Analytics (v1.0.11)` | Added Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped to Civic Light & Soft Grayscale Dark tokens (`.dark` root sync), GPU-composited `.skeleton-shimmer` (`WorkspaceSkeleton.tsx` + route `loading.tsx` for `/`, `/jobs`, `/analytics`, `/applications` + live scan card/detail skeletons), and rebuilt `JobAnalyticsView.tsx` + `AnalyticsCharts.tsx` with interactive Recharts visualizations |
+
+---
+
 ## Related Notes
 - [[00 - Home MOC]]
 - [[Specs & Plans Archive Index]]

@@ -21,6 +21,7 @@ import {
 import { formatJobDateLabel } from '@/features/jobs/lib/job-date-utils';
 import { isJobSaved } from '@/features/jobs/lib/job-filters';
 import { DiscoveryJobCard } from '@/features/jobs/components/DiscoveryJobCard';
+import { DiscoveryCardSkeleton } from '@/components/ui/WorkspaceSkeleton';
 import { getThemeTokens } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
@@ -270,15 +271,10 @@ export function JobDiscoveryFeed({
           </div>
 
           {scanning && savedSourceJobs.length === 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-3" role="status" aria-busy="true">
+              <span className="sr-only">Scanning recommended jobs...</span>
               {[1, 2, 3, 4].map((n) => (
-                <div
-                  key={n}
-                  className={cn(
-                    'h-44 animate-pulse rounded-lg border p-5',
-                    tokens.cardSurface
-                  )}
-                />
+                <DiscoveryCardSkeleton key={n} theme={theme} />
               ))}
             </div>
           ) : visibleRecommended.length === 0 ? (

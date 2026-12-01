@@ -3,13 +3,13 @@ type: moc
 status: active
 priority: p0-now
 area: infra
-milestone: v1.0.10
-commit_ref: "9e74f78"
+milestone: v1.0.11
+commit_ref: "pending"
 files:
   - context.md
   - package.json
   - vercel.json
-updated: 2026-11-27
+updated: 2026-12-02
 tags:
   - pahirepo
   - ledger
@@ -22,7 +22,7 @@ tags:
 
 | Dimension | Current Value |
 |---|---|
-| **App Name / Package** | `pa-hire-po` (`1.0.10` — day-based releases `v1.0.0` → `v1.0.10`) |
+| **App Name / Package** | `pa-hire-po` (`1.0.11` — day-based releases `v1.0.0` → `v1.0.11`) |
 | **Framework** | Next.js `16.4.6` (App Router, Turbopack), React `19.3.0`, Tailwind CSS `4.3.3` |
 | **Desktop Shell** | Electron `45.3.2` + `electron-builder` (NSIS + Portable `.exe`) + PWA `manifest.ts` |
 | **Database & Auth** | Supabase (`Pa-Hire Po`, ref `muftcprpqnzuzfosvftz`), RLS enabled, centered always-on-top `520×680` OAuth popout (`oauth-popup.ts` & Electron `pa_hire_po_oauth`) |
@@ -85,10 +85,13 @@ tags:
 - [x] `v1.0.8` JobStreet-Inspired Minimal UI, Mobile Bottom Navigation & 6 Pill Filter Popovers (`a069c9c`)
 - [x] `v1.0.9` Tabbed Executive Analytics Dashboard (`Overview` | `Skill Gaps` | `Apply Queue`), Unified Expandable Cards + `Resume Applied` Inline Editor & Cloud-Synced Priority Pinning (`Pin` + `Pinned (N)` filter pill, up to `25` pins in `pinnedActivityIds`) (`15d6161`)
 - [x] `v1.0.10` **"New to me"** Job Search Filter Pill (`JobSearchBanner.tsx`, `job-filters.ts`, `profile.ts`, `JobDiscoveryFeed.tsx`, `PleaseHireMeDashboard.tsx`): 1-click toggle pill ON by default (`newToMeOnly`), hiding `applied`/`saved`/`hidden`/`queued` + cross-board normalized `company + title` applied duplicates, with Explorer status-tab bypass, Saved-sidebar direct tab routing, and 1-click `"Show applied & saved jobs"` empty-state recovery (`9e74f78`)
+- [x] `v1.0.11` **Full Route-Aware Skeletal Loading Screens & `shadcn/ui` + Recharts Analytics Dashboard (`WorkspaceSkeleton.tsx`, `src/components/ui/*`, `AnalyticsCharts.tsx`, `JobAnalyticsView.tsx`, `loading.tsx`):** Added Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped 1:1 to Civic Light & Soft Grayscale Dark tokens (with `.dark` root class sync), GPU-composited shimmer skeletons across every workspace tab, live job scan feeds, and Next.js `loading.tsx` route boundaries, and interactive Recharts charts (Board Comparison, Role Demand, Application Funnel, Work Setup Donut) with tooltips
+- [x] **`AGENTS.md` `# Engineering Operating Rules` & Bidirectional Obsidian Second Brain Sync (`07 - Agent Rules & Guidelines/`):** Added Mandatory Session Gate (bound to `Pa-Hire Po/`), Senior Software & AI Engineer mindset, SDD → TDD (`Red → Green → Refactor`), `agy-fast` MCP tool routing, and `ponytail` (full mode) code discipline to root `AGENTS.md`, mirrored into [[Agent Rules - Workspace Rules (agy-fast & ponytail)]], indexed in [[00 - AGENTS Rules Index]] and [[00 - Home MOC]], and back-linked from `AGENTS.md` Section 8 Dual-Sync protocol
 - [ ] **Next P0:** Custom domain (`pahirepo.com`) connection + Google OAuth public verification + Supabase Email Template `{{ .Token }}` & Manual Linking toggle (see [[Roadmap P0 - Core Function Polish & Public OAuth Launch]])
 
 ## Related Notes
 - [[00 - Home MOC]]
+- [[00 - AGENTS Rules Index]]
 - [[Design - Ruthless UI Architect & Anti-AI-Slop Rules]]
 - [[Project Evolution Timeline (Start to Present)]]
 - [[Roadmap Tracker.base]]

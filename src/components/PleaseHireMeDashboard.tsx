@@ -81,7 +81,12 @@ import {
   LATEST_CHANGELOG_RELEASE,
 } from '@/features/changelog/data/changelog-data';
 import type { ActivityNotification } from '@/features/notifications/types';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import {
+  JobCardSkeleton,
+  JobDetailSkeleton,
+  SearchBannerSkeleton,
+  WorkspaceSkeleton,
+} from '@/components/ui/WorkspaceSkeleton';
 import { AppTopNavbar } from '@/components/layout/AppTopNavbar';
 import { getThemeTokens } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -1977,7 +1982,9 @@ export function PleaseHireMeDashboard({
   } = getThemeTokens(theme);
 
   useEffect(() => {
-    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.style.setProperty('color-scheme', isDark ? 'dark' : 'light');
+    root.classList.toggle('dark', isDark);
   }, [isDark]);
 
   return (
@@ -2053,6 +2060,13 @@ export function PleaseHireMeDashboard({
           )
         }
       />
+
+      {!hydrated && (activeTab === 'home' || activeTab === 'jobs') && (
+        <SearchBannerSkeleton
+          theme={theme}
+          wideContainer={activeTab === 'jobs'}
+        />
+      )}
 
       {hydrated && (activeTab === 'home' || activeTab === 'jobs') && (
         <JobSearchBanner
@@ -2136,32 +2150,7 @@ export function PleaseHireMeDashboard({
 
       <main className="mx-auto max-w-[1440px] px-4 py-5 pb-24 sm:px-6 md:pb-8 print:m-0! print:max-w-none! print:p-0! print:bg-white!">
         {!hydrated ? (
-          <div className="space-y-4">
-            <div className={cn('flex items-center gap-3 rounded-lg border p-5', cardSurface)}>
-              <LoadingSpinner
-                size={24}
-                thickness={2.5}
-                isDark={isDark}
-                label="Loading workspace from database"
-              />
-              <div>
-                <p className="text-sm font-semibold">
-                  Loading your workspace...
-                </p>
-                <p className={cn('text-xs', mutedText)}>
-                  Syncing saved jobs, applications, target roles, and resume snapshots.
-                </p>
-              </div>
-            </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              {[1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className={cn('h-28 animate-pulse rounded-lg border p-4', cardSurface)}
-                />
-              ))}
-            </div>
-          </div>
+          <WorkspaceSkeleton tab={activeTab} theme={theme} showBanner={false} />
         ) : (
           <>
         {syncError && (
@@ -2352,12 +2341,10 @@ export function PleaseHireMeDashboard({
                 )}
               >
                 {scanning && store.jobs.length === 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5" role="status" aria-busy="true">
+                    <span className="sr-only">Scanning jobs across boards...</span>
                     {[1, 2, 3, 4].map((n) => (
-                      <div
-                        key={n}
-                        className={cn('h-28 animate-pulse rounded-lg border p-4', cardSurface)}
-                      />
+                      <JobCardSkeleton key={n} theme={theme} />
                     ))}
                   </div>
                 ) : filteredJobs.length === 0 ? (
@@ -2449,25 +2436,29 @@ export function PleaseHireMeDashboard({
                     Back to results
                   </button>
                 </div>
-                <JobDetailPane
-                  job={selectedJob}
-                  activeProfileName={activeProfile.name}
-                  theme={theme}
-                  isQueued={
-                    selectedJob ? queuedJobIds.includes(selectedJob.id) : false
-                  }
-                  isSaved={
-                    selectedJob
-                      ? isJobSaved(selectedJob, activeProfile.unsavedAppliedJobIds)
-                      : false
-                  }
-                  onToggleSave={() => {
-                    if (selectedJob) handleToggleSaveJob(selectedJob.id);
-                  }}
-                  onOpenApplyModal={(job) => setApplyModalJob(job)}
-                  onToggleQueueJob={handleToggleQueueJob}
-                  onUpdateStatus={handleUpdateJobStatus}
-                />
+                {scanning && store.jobs.length === 0 ? (
+                  <JobDetailSkeleton theme={theme} />
+                ) : (
+                  <JobDetailPane
+                    job={selectedJob}
+                    activeProfileName={activeProfile.name}
+                    theme={theme}
+                    isQueued={
+                      selectedJob ? queuedJobIds.includes(selectedJob.id) : false
+                    }
+                    isSaved={
+                      selectedJob
+                        ? isJobSaved(selectedJob, activeProfile.unsavedAppliedJobIds)
+                        : false
+                    }
+                    onToggleSave={() => {
+                      if (selectedJob) handleToggleSaveJob(selectedJob.id);
+                    }}
+                    onOpenApplyModal={(job) => setApplyModalJob(job)}
+                    onToggleQueueJob={handleToggleQueueJob}
+                    onUpdateStatus={handleUpdateJobStatus}
+                  />
+                )}
               </div>
             </section>
           </div>

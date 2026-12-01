@@ -3,16 +3,16 @@ type: timeline
 status: active
 priority: p0-now
 area: product
-milestone: v1.0.10
-version: "1.0.10"
-commit_ref: "9e74f78"
+milestone: v1.0.11
+version: "1.0.11"
+commit_ref: "pending"
 files:
   - CHANGELOG.md
   - package.json
   - src/features/changelog/data/changelog-data.ts
   - src/features/changelog/components/ChangelogModal.tsx
   - src/features/notifications/components/NotificationBell.tsx
-updated: 2026-11-27
+updated: 2026-12-02
 tags:
   - pahirepo
   - changelog
@@ -20,7 +20,13 @@ tags:
 
 # Changelog Mirror
 
-Mirrors day-based customer releases (`v1.0.0` → `v1.0.10`) from [`CHANGELOG.md`](file:///d:/Dev/Pa-Hire%20Po/CHANGELOG.md), surfaced inside the app via `ChangelogModal.tsx` from `NotificationBell.tsx` (`localStorage` read tracking via `pahirepo_seen_changelog_version`).
+Mirrors day-based customer releases (`v1.0.0` → `v1.0.11`) from [`CHANGELOG.md`](file:///d:/Dev/Pa-Hire%20Po/CHANGELOG.md), surfaced inside the app via `ChangelogModal.tsx` from `NotificationBell.tsx` (`localStorage` read tracking via `pahirepo_seen_changelog_version`).
+
+---
+
+## `v1.0.11` — December 2, 2026 (`pending`)
+- **Full Route-Aware Skeletal Loading Screens (`WorkspaceSkeleton.tsx`, `skeleton.tsx`, `loading.tsx`):** Replaced generic hydration spinners and blank pulse boxes with layout-matched, GPU-composited shimmer skeletons (with `prefers-reduced-motion` static fallback) across every workspace tab (`Home`, `Job Explorer`, `Analytics`, `Activity`, `Resume Studio`, `Profile`, `Admin`), live scan feeds (`DiscoveryCardSkeleton`, `JobCardSkeleton`, `JobDetailSkeleton`), and Next.js App Router `loading.tsx` route boundaries (`/`, `/jobs`, `/analytics`, `/applications`).
+- **Modern `shadcn/ui` + Interactive Recharts Analytics Dashboard (`JobAnalyticsView.tsx`, `AnalyticsCharts.tsx`, `components.json`):** Introduced Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped 1:1 onto Civic Light and Soft Grayscale Dark tokens (with `.dark` root class sync), and rebuilt `/analytics` with interactive Recharts charts (Board Comparison, Role Demand, Application Funnel, and Work Setup Donut with hover tooltips).
 
 ---
 

@@ -10,7 +10,7 @@ files:
   - src/lib/theme.ts
   - src/app/layout.tsx
   - src/app/globals.css
-updated: 2026-11-16
+updated: 2026-11-30
 tags:
   - pahirepo
   - design-system
@@ -34,13 +34,13 @@ tags:
 | `selectedCard` | `border-l-[3px] border-l-[#0a66c2] bg-[#f8fafc]` | `border-l-[3px] border-l-zinc-300 bg-[#222227]` |
 | `mutedText` | `text-slate-600` | `text-zinc-400` |
 
-> **Documentation Drift Note:** [`AGENTS.md`](file:///d:/Dev/Pa-Hire%20Po/AGENTS.md) Section 1 still mentions the earlier Dark Slate tokens (`#0b0f17` / `#2563eb`), whereas live code in [`src/lib/theme.ts`](file:///d:/Dev/Pa-Hire%20Po/src/lib/theme.ts) implements the Soft Grayscale Monochrome dark palette designed in commit `4dfbd03`. Legacy `'orange'` local preferences normalize safely to `'light'`.
+> **Sync Status:** [`AGENTS.md`](file:///d:/Dev/Pa-Hire%20Po/AGENTS.md) Section 1 & Section 6 and [`src/lib/theme.ts`](file:///d:/Dev/Pa-Hire%20Po/src/lib/theme.ts) are fully synchronized on the Soft Grayscale Monochrome dark palette (`4dfbd03`). Legacy `'orange'` local preferences normalize safely to `'light'`.
 
 ## Typography Pairing
 - **Display / Headings:** `Plus Jakarta Sans` (`--font-display`)
 - **Body / Dense Job Text:** `Source Sans 3` (`--font-sans`)
 - **Tabular Scores & Metrics:** `JetBrains Mono` (`--font-mono font-mono tabular-nums`)
-- **Resume Sheet (`#a4-resume-sheet`):** Exposes Top 5 AI-ATS & Researcher Fonts (`Calibri`, `Helvetica`, `Garamond`, `Arial`, `Georgia`) with `font-variant-ligatures: none`.
+- **Resume Sheet (`#a4-resume-sheet`):** Exposes Top 7 AI-ATS & Researcher Fonts (`Calibri ★ Best for ATS`, `Helvetica`, `Arial`, `Garamond`, `Georgia`, `Cambria`, `Times New Roman`) with `font-variant-ligatures: none`.
 
 ## Related Notes
 - [[Design - Anti-AI-Slop Rules & Accessibility]]

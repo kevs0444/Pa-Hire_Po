@@ -9,7 +9,7 @@ files:
   - src/lib/theme.ts
   - docs/superpowers/specs/2026-11-15-soft-grayscale-dark-theme-design.md
   - AGENTS.md
-updated: 2026-11-16
+updated: 2026-11-30
 tags:
   - pahirepo
   - adr
@@ -30,7 +30,7 @@ Implement a **Soft Grayscale Monochrome** Dark Mode (`#121214` page canvas, `#18
 
 ## Consequences
 - **Positive:** Calm, low-glare reading surface for long job/resume review sessions.
-- **Tradeoffs:** `AGENTS.md` Section 1 still references the earlier `#0b0f17` / `#2563eb` Dark Slate description — tracked here so future updates keep `src/lib/theme.ts` as authoritative.
+- **Sync Status:** `AGENTS.md` Section 1, [[Agent Rules - UI Design System & Anti-AI-Slop Mandate]], and [[Design - Civic Career Utility & Theme Tokens]] are now fully synchronized with [`src/lib/theme.ts`](file:///d:/Dev/Pa-Hire%20Po/src/lib/theme.ts).
 
 ## Related Notes
 - [[Design - Civic Career Utility & Theme Tokens]]

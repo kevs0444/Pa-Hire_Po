@@ -3,14 +3,14 @@ type: infra
 status: active
 priority: p0-now
 area: infra
-milestone: v1.0.7
-commit_ref: "db3b4ea"
+milestone: v1.0.10
+commit_ref: "9e74f78"
 files:
   - AGENTS.md
   - context.md
   - CHANGELOG.md
   - package.json
-updated: 2026-11-22
+updated: 2026-11-30
 tags:
   - pahirepo
   - agents-rules
@@ -20,7 +20,7 @@ tags:
 
 # Agent Rules — Persistent Memory & Pre/Post-Push Gate
 
-Mirrors the **Next.js 16 Docs Rule** and **Section 8** of root [`AGENTS.md`](file:///d:/Dev/Pa-Hire%20Po/AGENTS.md).
+Mirrors the **Next.js 16 Docs Rule**, **Section 0** (First-Read Gate), and **Section 9** of root [`AGENTS.md`](file:///d:/Dev/Pa-Hire%20Po/AGENTS.md).
 
 ---
 
@@ -30,22 +30,17 @@ Mirrors the **Next.js 16 Docs Rule** and **Section 8** of root [`AGENTS.md`](fil
 
 ---
 
-## 8. Project Mission, System Architecture & Persistent Memory Protocol
+## 9. Persistent Memory, Dual-Sync & Release Gates
 - **North Star Mission:** Pa-Hire Po is a high-contrast, distraction-free **Civic Career Utility** built for entry-to-mid career job seekers (especially Data Analysts, BI Analysts, Junior Engineers, and Tech Professionals in Southeast Asia & Globally) to discover jobs across LinkedIn, JobStreet, and Indeed with honest match scoring, and tailor ATS-optimized resumes via Google Gemini AI (`gemini-3.1-flash-lite`).
 - **Core Technology Stack:**
-  - **Framework:** Next.js 16 (App Router, Turbopack, Partial Prerendering, `@vercel/analytics`).
+  - **Framework:** Next.js 16 (App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `@vercel/analytics`).
   - **Styling:** Tailwind CSS v4, custom Civic Career Utility tokens (`getThemeTokens`).
-  - **Backend & Database:** Vercel-linked Supabase PostgreSQL (`muftcprpqnzuzfosvftz`), Row-Level Security (RLS), GoTrue OAuth (Google, GitHub, Magic Link).
+  - **Backend & Database:** Vercel-linked Supabase PostgreSQL (`muftcprpqnzuzfosvftz`), Row-Level Security (RLS), GoTrue Auth (`Password`, `Magic Link / OTP`, and configured OAuth providers in `src/lib/supabase/config.ts`: `google`, `linkedin_oidc`, `github`, `azure`, `discord`).
   - **AI Engine:** Google Gemini API (`gemini-3.1-flash-lite`, enterprise non-training terms).
-  - **Desktop Shell:** Electron with modular IPC handlers (`electron/{main,preload,ipc-handlers,config}.cjs`).
+  - **Desktop Shell:** Electron with modular IPC handlers (`electron/{main,preload,ipc-handlers,config,launch-dev,open-desktop}.cjs`).
 
-### Mandatory AI First-Read Protocol
-Every time an AI assistant starts working on Pa-Hire Po — before designing, planning, editing code, or proposing features — it **MUST** first open and read:
-1. [[00 - Home MOC]] (`Pa-Hire Po/00 - Command Center/00 - Home MOC.md`)
-2. [[Active State & Progress Ledger]] (`Pa-Hire Po/00 - Command Center/Active State & Progress Ledger.md`)
-3. [[Changelog Mirror]] (`Pa-Hire Po/01 - Origin & Timeline/Changelog Mirror.md`)
-4. Root [`context.md`](file:///d:/Dev/Pa-Hire%20Po/context.md)
-5. Any domain-specific Feature, Architecture, Design System, ADR, or Roadmap notes under `Pa-Hire Po/`.
+### Mandatory AI First-Read Protocol (`§0` — Canonical Mirror in [[Agent Rules - Workspace Rules (agy-fast & ponytail)]])
+Before planning, editing, or proposing features, read root `AGENTS.md`, the 4 core files ([[00 - Home MOC]], [[Active State & Progress Ledger]], [[Changelog Mirror]], root [`context.md`](file:///d:/Dev/Pa-Hire%20Po/context.md)), plus **only** the task-relevant notes under `02 - Features & Product/`, `03 - Architecture & Systems/`, `05 - Architecture Decision Records (ADRs)/`, and `docs/superpowers/`, and open with `[Rules Loaded: AGENTS.md | Vault Scanned: <notes read>]`.
 
 ### Dual-Sync Memory & Changelog Protocol
 Whenever a feature, architectural decision, or release is added, modified, or verified, update:
@@ -61,12 +56,13 @@ Whenever a feature, architectural decision, or release is added, modified, or ve
    - Verify the live production deployment (`https://pa-hire-po.vercel.app`).
    - Update the Obsidian Second Brain (`00 - Home MOC.md`, `Active State & Progress Ledger.md`, `Changelog Mirror.md`, `Project Evolution Timeline (Start to Present).md`, `Session Logs/`), `context.md`, and changelog metadata with the verified live commit SHA and production check results.
    - Commit and push that single `docs(memory)` sync commit cleanly (without recursively triggering another `docs(memory)` commit).
-3. **Keep `AGENTS.md` Focused on Rules:** Do not dump transient daily logs into `AGENTS.md`. Keep `AGENTS.md` reserved for permanent rules, architectural invariants, and design system constraints.
+3. **Keep `AGENTS.md` Focused & Under `15 KB` (Target `~10–13 KB`):** Keep root `AGENTS.md` strictly under `15 KB` (target `~10–13 KB` for safe headroom below the `~24 KB` prompt-injection truncation cap) — permanent rules and architectural invariants only, zero daily logs; store detailed guides in `Pa-Hire Po/07 - Agent Rules & Guidelines/`.
 
 ---
 
 ## Related Notes
 - [[00 - AGENTS Rules Index]]
 - [[00 - Home MOC]]
+- [[Agent Rules - Workspace Rules (agy-fast & ponytail)]]
 - [[Frontmatter Schema & Vault Conventions]]
 - [[Active State & Progress Ledger]]

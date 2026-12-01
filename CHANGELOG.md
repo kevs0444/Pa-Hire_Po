@@ -1,6 +1,14 @@
 # Pa-Hire Po Updates
 
-See what is new in your job search and resume workspace, from initial launch (`v1.0.0`) to today (`v1.0.10`).
+See what is new in your job search and resume workspace, from initial launch (`v1.0.0`) to today (`v1.0.11`).
+
+## v1.0.11 — December 2, 2026
+
+### Full Route-Aware Skeletal Loading Screens & `shadcn/ui` Analytics Dashboard
+- **Full Skeletal Loading Architecture (`WorkspaceSkeleton.tsx`, `skeleton.tsx`, `loading.tsx`):** Replaced the generic hydration spinner card and blank pulse boxes with layout-matched, GPU-composited shimmer skeletons (with `prefers-reduced-motion` static fallback) across every workspace tab (`Home`, `Job Explorer`, `Analytics`, `Activity`, `Resume Studio`, `Profile`, `Admin`), live job-scan feeds (`DiscoveryCardSkeleton`, `JobCardSkeleton`, `JobDetailSkeleton`), and Next.js App Router `loading.tsx` route boundaries (`/`, `/jobs`, `/analytics`, `/applications`).
+- **Modern `shadcn/ui` Analytics Dashboard (`JobAnalyticsView.tsx`, `AnalyticsCharts.tsx`, `components.json`):** Introduced Tailwind v4 `shadcn/ui` primitives (`Card`, `Tabs`, `Badge`, `Button`, `Progress`, `Separator`, `Skeleton`, `Chart`) mapped 1:1 onto Pa-Hire Po's Civic Light and Soft Grayscale Dark tokens (with `.dark` root class sync), and rebuilt `/analytics` with interactive Recharts visualizations (**Jobs by Board** bar comparison, **Role Demand** horizontal bar, **Application Funnel** conversion chart, and **Work Setup Split** donut with hover tooltips).
+
+---
 
 ## v1.0.10 — November 27, 2026
 
